@@ -1,12 +1,20 @@
 # FinTS credentials for Postbank - example for config.yaml
-banking_url: https://xy.beispielbank.de
+banking_url: https://fints.beispielbank.de
 blz: "12345678"
+
+# oft der Nutzername im Online-Banking
 user: name
+# oft das Passwort fürs Online-Banking
 pin: password
+
+# Bei der DK zu beantragen: https://www.fints.org/de/hersteller/produktregistrierung.
 product_id: fints_cli
-product_version: "0.1.0"
+product_version: "0.1.1"
+
 last_days: 90
 tan_medium: mySmartphone
 tan_method: BestSign
+
 transaction_format: mt940
+
 account: "3.*01"

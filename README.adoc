@@ -12,15 +12,18 @@ auch für andere nützlich sein. Mit Nutzung dieser App, erklärt sich der
 Nutzer damit einverstanden, dass es **sein persönliches Risiko** ist und 
 **ich nicht hafte**.
 
-Bisher funktioniert die Abfrage bei meinem Postbank-Depot und bei meinem Postbank-Anlagekonto.
-Bei meinem Postbank-Girokonto funktioniert es dagegen nicht. Bei der DKB ist zwingend eine
-Produktregistrierung erforderlich siehe https://www.fints.org/de/hersteller/produktregistrierung.
-
+Bei vielen Banken wie z.B. der DKB ist zwingend eine
+Produktregistrierung erforderlich. 
+Siehe https://www.fints.org/de/hersteller/produktregistrierung.
+Die dort erhaltene Product-ID kann mit der Kommandozeilenoption `--product_id` oder in 
+der `config.yaml` mit `product_id: <product_id>` übergeben werden.
 
 
 ## Benutzung während der Entwicklung
 
-Man kann eine 'config.yaml' anlegen mit den aus link:config.yaml.example[] ersichtlichen Variablen.
+Die App ist noch lange nicht fertig und ausreichend getestet. Daher wird man sie oft
+ohne einen richtigen Build nutzen:
+Man kann eine `config.yaml` anlegen mit den aus link:config.yaml.example[] ersichtlichen Variablen.
 Oder man nutzt die Optionen auf der Kommandozeile.
 
 ```bash
@@ -31,7 +34,12 @@ Mit dem Paket https://jqlang.org/manual/[jq] und der Kommandozeilenoption `--qui
 Transaktionen schön anzeigen lassen oder weiterbearbeiten.
 
 ```bash
-  dart run bin/fints_cli.dart --account extra  --transaction_format mt940 --quiet --last_days 5 | jq .
+  dart run bin/fints_cli.dart \
+     --account extra \
+     --transaction_format mt940 \
+     --quiet \
+     --last_days 5 \
+     | jq .
 ```
 
 ## Einzelne Kommandozeilenoptionen
@@ -42,16 +50,90 @@ Siehe link:docs/helptext[]
 include::docs/helptext[]
 ``` 
 
+Statt der Kommandozeilenoptionen kann auch in einer `config.yaml`-Konfigurationsdatei
+die Optionen als YAML-Bezeichner angegeben werden. Siehe Beispiel in link:config.example.yaml[]
+oder unten bei einzelnen getesteten Banken.
+
+### Abholen von Transaktionen
+
+Wenn man bzgl. eines Kontos 
+```bash
+  fints_cli --get=transactions --quiet
+```
+
+aufruft, erhält man einen JSON-Array mit den einzelnen Transaktionen. Er sieht
+etwa so aus:
+
+```JSON
+[
+  {
+    "Referenz": "jsdhfkjs",
+    "PrimaNota": null,
+    "gebucht": "25.11.2026",
+    "Zahlungspartner": "Heinz Müller",
+    "Buchungstext": null,
+    "Endtoend": null,
+    "Verwendungszweck": "Getränke",
+    "Betrag": -9.5,
+    "Währung": "EUR",
+    "valutiert": "25.11.2026",
+    "Andere IBAN": "DE12345778990000",
+    "Andere BIC": null,
+    "Ursprünglicher Betrag": null,
+    "Ursprüngliche Währung": null,
+    "Status": "gebucht"
+  }
+]
+```
+
+## Beispiel: Postbank
+
+Die `config.yaml` (muss im Verzeichnis, von dem aus fints_cli aufgerufen wird, liegen) für 
+Postbank sieht sie etwa so aus: 
+
+```yaml
+# FinTS credentials for Postbank
+banking_url: https://hbci.postbank.de/banking/hbci.do
+
+# Für die Konten, die noch unter Postbank Frankfurt a.M. laufen:
+blz: "50010060"
+
+# User ist der Benutzername im Online-Banking
+user: "USER"
+
+# Pin ist das Passwort für die Anmeldung im Online-Banking
+pin: "PASSWORT"
+
+# Bei der DK zu beantragen: https://www.fints.org/de/hersteller/produktregistrierung.
+product_id: fints_cli
+
+product_version: "0.1.1"
+
+# Das Transaction-Format funktioniert bei mir nur mit mt940,
+# nicht mit dem neueren camt
+transaction_format: "mt940"
+
+tan_method: "BestSign"
+
+# Name des Sicherheitsverfahrens, zu finden im Web-Online-Banking
+# durch Klick auf das Benutzer-Männchen und dann auf "Sicherheitsverfahren"
+tan_medium: "my_smartphone"
+```
+
 ## Roadmap
+
+
 
 * Schönerer Output
   
   - CSV
   - JSON (auch für andere Listen als Transaktionen)
-  - wahlweise in Datei(en)
+  - wahlweise in eine Datei
 
-* Freie Wahl der config.yaml
+* Freie Wahl der config.yaml (bisher nur die config.yaml im Ausführungsverzeichnis)
 * Setzen von Optionen mittels Umgebungsvariablen
+* Untersuchen, warum --transaction_format=camt bei Postbank oft nicht funktioniert: 
+  Ist es ein Problem von fints oder der Postbank?
 * Wenn die Basis, die Dart-Library https://pub.dev/packages/fints[fints] es unterstützt,
   sollen auch Überweisungen ermöglicht werden (vielleicht auch Lastschriften).
 * Zusammenführen von CSV-/JSON-Dateien
