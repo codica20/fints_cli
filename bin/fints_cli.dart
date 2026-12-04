@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:config/config.dart';
 import 'package:fints_cli/config/ft_config.dart';
 import 'package:fints_cli/config/ft_config_parser.dart';
@@ -6,7 +8,7 @@ import 'package:fints_cli/engine/ft_no_such_account_exception.dart';
 import 'package:logging/logging.dart';
 
 // Please, set it to the same value as in pubspec.yaml
-const String version = '0.1.1';
+const String version = '0.1.2';
 
 void printUsage() {
   print('Aufruf: fints_cli <optionen> ');
@@ -31,9 +33,10 @@ void printUsage() {
 
 void main(List<String> arguments) async {
   Logger.root.onRecord.listen((record) {
-    print(
+    stderr.writeln(
       '${record.level.name}: ${record.time}: ${record.message}',
     );
+    if (record.error != null) stderr.writeln(record.error);
   });
   final logger = Logger("main");
 

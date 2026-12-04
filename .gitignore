@@ -11,3 +11,5 @@ build/
 config.yaml
 config.*.yaml
 !config.example.yaml
+
+/administration

@@ -240,7 +240,7 @@ class _FtFileConfigBroker implements ConfigurationBroker {
   ConfigurationSource? _configSource;
 
   @override
-  String? valueOrNull(String key, Configuration cfg) {
+  Object? valueOrNull(String key, Configuration cfg) {
     const fileName = "config.yaml";
     if (!File(fileName).existsSync()) {
       Logger("FtFileConfigBroker")
@@ -253,6 +253,6 @@ class _FtFileConfigBroker implements ConfigurationBroker {
       fileName,
     );
     final value = _configSource?.valueOrNull(key);
-    return value is String ? value : null;
+    return value;
   }
 }

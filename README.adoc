@@ -122,7 +122,9 @@ tan_medium: "my_smartphone"
 
 ## Roadmap
 
-
+Diese Roadmap ist nur eine Sammlung möglicher Verbesserungen. Sie wird weder 
+in dieser Reihenfolge noch überhaupt abgearbeitet. Wünsche für Verbesserungen
+können als GitHub-Issue gestellt werden.
 
 * Schönerer Output
   
